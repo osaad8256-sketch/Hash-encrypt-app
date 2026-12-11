@@ -25,3 +25,9 @@ _ide_helper.php
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# Laravel compiled views
+/storage/framework/views/*.php
+
+# Laravel generated cache
+/bootstrap/cache/*.php

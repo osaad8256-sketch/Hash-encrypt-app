@@ -1,34 +1,22 @@
 <?php
 
+use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Http\Request;
 
 define('LARAVEL_START', microtime(true));
 
-// ==========================================
-// تحديد إذا كان الموقع على InfinityFree
-// ==========================================
-$isInfinityFree = strpos(__DIR__, '/htdocs/') !== false;
-
-// ==========================================
-// مسار ملف bootstrap
-// ==========================================
-if ($isInfinityFree) {
-    // ===== InfinityFree =====
-    $app = require_once __DIR__.'/../htdocs/bootstrap/app.php';
-} else {
-    // ===== Localhost أو استضافات تانية =====
-    $app = require_once __DIR__.'/../bootstrap/app.php';
+if (file_exists($maintenance = __DIR__.'/../storage/framework/maintenance.php')) {
+    require $maintenance;
 }
 
-// ==========================================
-// تنفيذ التطبيق
-// ==========================================
-$kernel = $app->make(Illuminate\Contracts\Http\Kernel::class);
+require __DIR__.'/../vendor/autoload.php';
 
-$request = Illuminate\Http\Request::capture();
+$app = require_once __DIR__.'/../bootstrap/app.php';
 
-$response = $kernel->handle($request);
+$kernel = $app->make(Kernel::class);
 
-$response->send();
+$response = $kernel->handle(
+    $request = Request::capture()
+)->send();
 
 $kernel->terminate($request, $response);
